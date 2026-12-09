@@ -691,7 +691,7 @@ class Psgdpr extends Module
         $id_customer = Context::getContext()->customer->id;
         $id_guest = 0;
         if ($id_customer == null) {
-            $id_guest = self::getSessionGuestId();
+            $id_guest = Context::getContext()->cart->id_guest;
             $id_customer = 0;
         }
         $this->context->smarty->assign([
@@ -699,7 +699,7 @@ class Psgdpr extends Module
             'psgdpr_id_guest' => $id_guest,
             'psgdpr_id_customer' => $id_customer,
             'psgdpr_customer_token' => sha1(Context::getContext()->customer->secure_key),
-            'psgdpr_guest_token' => self::getGuestToken($id_guest),
+            'psgdpr_guest_token' => self::getGuestToken(),
             'psgdpr_id_module' => $id_module,
             'psgdpr_consent_message' => $message,
             'psgdpr_front_controller' => $url,
@@ -1149,29 +1149,13 @@ class Psgdpr extends Module
     }
 
     /**
-     * On a first visit the guest is only created at the end of the page (statsdata), after the consent block,
-     * so it is created here to get the same id when the consent log is sent.
-     *
-     * @return int
-     */
-    public static function getSessionGuestId()
-    {
-        $cookie = Context::getContext()->cookie;
-        if (empty($cookie->id_guest)) {
-            Guest::setNewGuest($cookie);
-            $cookie->write();
-        }
-
-        return (int) $cookie->id_guest;
-    }
-
-    /**
-     * @param int $id_guest
+     * Not bound to the guest id: on a first visit the guest does not exist yet when the consent block is rendered.
+     * The consent log is written for the guest of the session, never for one taken from the request.
      *
      * @return string
      */
-    public static function getGuestToken($id_guest)
+    public static function getGuestToken()
     {
-        return sha1('psgdpr' . (int) $id_guest . $_SERVER['REMOTE_ADDR'] . date('Y-m-d'));
+        return sha1('psgdpr' . _COOKIE_KEY_ . $_SERVER['REMOTE_ADDR'] . date('Y-m-d'));
     }
 }
