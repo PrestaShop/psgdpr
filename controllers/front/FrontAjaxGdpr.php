@@ -70,8 +70,9 @@ class psgdprFrontAjaxGdprModuleFrontController extends FrontController
                 GDPRLog::addLog((int) $customer->id, 'consent', $id_module);
             }
         } else {
-            $id_guest = Psgdpr::getSessionGuestId();
-            if (hash_equals(Psgdpr::getGuestToken($id_guest), $guest_token)) {
+            // The guest was created when the consent block was rendered, a request without one is not logged
+            $id_guest = (int) $context->cookie->id_guest;
+            if ($id_guest > 0 && hash_equals(Psgdpr::getGuestToken($id_guest), $guest_token)) {
                 GDPRLog::addLog(0, 'consent', $id_module, $id_guest);
             }
         }
