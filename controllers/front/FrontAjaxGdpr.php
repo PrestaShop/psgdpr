@@ -70,9 +70,8 @@ class psgdprFrontAjaxGdprModuleFrontController extends FrontController
                 GDPRLog::addLog((int) $customer->id, 'consent', $id_module);
             }
         } else {
-            $id_guest = (int) $context->cart->id_guest;
-            $token = sha1('psgdpr' . $id_guest . $_SERVER['REMOTE_ADDR'] . date('Y-m-d'));
-            if (hash_equals($token, $guest_token)) {
+            $id_guest = Psgdpr::getSessionGuestId();
+            if (hash_equals(Psgdpr::getGuestToken($id_guest), $guest_token)) {
                 GDPRLog::addLog(0, 'consent', $id_module, $id_guest);
             }
         }
