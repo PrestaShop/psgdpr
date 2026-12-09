@@ -122,7 +122,7 @@ class Psgdpr extends Module
         // Settings
         $this->name = 'psgdpr';
         $this->tab = 'administration';
-        $this->version = '1.4.4';
+        $this->version = '1.4.5';
         $this->author = 'PrestaShop';
         $this->need_instance = 0;
 
@@ -699,7 +699,7 @@ class Psgdpr extends Module
             'psgdpr_id_guest' => $id_guest,
             'psgdpr_id_customer' => $id_customer,
             'psgdpr_customer_token' => sha1(Context::getContext()->customer->secure_key),
-            'psgdpr_guest_token' => sha1('psgdpr' . $id_guest . $_SERVER['REMOTE_ADDR'] . date('Y-m-d')),
+            'psgdpr_guest_token' => self::getGuestToken(),
             'psgdpr_id_module' => $id_module,
             'psgdpr_consent_message' => $message,
             'psgdpr_front_controller' => $url,
@@ -1146,5 +1146,16 @@ class Psgdpr extends Module
             WHERE active = 1
             AND id_customer = ' . (int) $id_customer . '
             AND birthday IS NOT NULL AND birthday != "0000-00-00" ' . Shop::addSqlRestriction());
+    }
+
+    /**
+     * Not bound to the guest id: on a first visit the guest does not exist yet when the consent block is rendered.
+     * The consent log is written for the guest of the session, never for one taken from the request.
+     *
+     * @return string
+     */
+    public static function getGuestToken()
+    {
+        return sha1('psgdpr' . _COOKIE_KEY_ . $_SERVER['REMOTE_ADDR'] . date('Y-m-d'));
     }
 }
