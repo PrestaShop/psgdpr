@@ -5,3 +5,51 @@ jobs:
   build-and-release-draft:
     name: Build & Release draft
     uses: PrestaShop/.github/.github/workflows/build-release.yml@master
+
+  # The shared workflow only drafts releases from master, which holds the 2.x line.
+  # The 1.4.x maintenance line gets its own draft, named after the version in config.xml.
+  release-draft-1-4-x:
+    name: Release draft (1.4.x)
+    needs: build-and-release-draft
+    if: github.event_name == 'push' && github.ref == 'refs/heads/1.4.x'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ github.event.repository.name }}
+          path: ${{ github.event.repository.name }}
+
+      - name: Prepare for Release
+        run: |
+          cd ${{ github.event.repository.name }}
+          zip -r ${{ github.event.repository.name }}.zip ${{ github.event.repository.name }}
+
+      - name: Create or update the draft release
+        run: |
+          VERSION=$(grep -oP '<version><!\[CDATA\[\K[0-9.]+' config.xml)
+          TAG="v${VERSION}"
+          ZIP="${{ github.event.repository.name }}/${{ github.event.repository.name }}.zip"
+
+          if IS_DRAFT=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null); then
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "$TAG is already published, bump the version to draft a new release"
+              exit 0
+            fi
+            gh release upload "$TAG" "$ZIP" --clobber
+            gh release edit "$TAG" --target "$GITHUB_SHA"
+            echo "Draft $TAG updated"
+          else
+            PREVIOUS_TAG=$(git tag -l 'v1.4.*' --sort=-v:refname | head -n 1)
+            gh release create "$TAG" "$ZIP" --draft --target "$GITHUB_SHA" --title "$TAG" \
+              --generate-notes --notes-start-tag "$PREVIOUS_TAG"
+            echo "Draft $TAG created, notes since $PREVIOUS_TAG"
+          fi
