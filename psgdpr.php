@@ -122,11 +122,11 @@ class Psgdpr extends Module
         // Settings
         $this->name = 'psgdpr';
         $this->tab = 'administration';
-        $this->version = '1.4.5';
+        $this->version = '1.4.6';
         $this->author = 'PrestaShop';
         $this->need_instance = 0;
 
-        $this->module_key = '1001fe84b4dede19725b8826e32165b7';
+        $this->module_key = '7d77d2cbbc214d234a404b95ac71f83d';
 
         // bootstrap -> always set to true
         $this->bootstrap = true;
