@@ -26,8 +26,6 @@ use Context;
 use Currency;
 use Customer;
 use DateTime;
-use Error;
-use Exception;
 use Gender;
 use Group;
 use Hook;
@@ -39,6 +37,7 @@ use PrestaShop\PrestaShop\Adapter\Entity\CustomerThread;
 use PrestaShop\PrestaShop\Core\Domain\Customer\ValueObject\CustomerId;
 use PrestaShopBundle\Translation\TranslatorInterface;
 use PrestaShopException;
+use Throwable;
 use Tools;
 
 class ExportService
@@ -119,7 +118,7 @@ class ExportService
 
             try {
                 $dataFromModule = Hook::exec('actionExportGDPRData', (array) $customer, $module['id_module']);
-            } catch (Exception|Error $e) {
+            } catch (Throwable $e) {
                 $errorMessage = $this->translator->trans('An error occurred while retrieving data, please contact the module author.', [], 'Modules.Psgdpr.Admin');
 
                 $thirdPartyModuleData[$moduleInfos->name]['name'] = $entryName;

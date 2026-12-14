@@ -22,8 +22,8 @@ namespace PrestaShop\Module\Psgdpr\Entity;
 
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Doctrine\ORM\PersistentCollection;
 
 /**
  * @ORM\Table()
@@ -69,7 +69,8 @@ class PsgdprConsent
     private $errorMessage = '';
 
     /**
-     * @var ArrayCollection
+     * @var Collection<int, PsgdprConsentLang>
+     *
      * @ORM\OneToMany(targetEntity="PrestaShop\Module\Psgdpr\Entity\PsgdprConsentLang", cascade={"persist", "remove"}, mappedBy="consent")
      */
     private $consentLangs;
@@ -114,7 +115,7 @@ class PsgdprConsent
     }
 
     /**
-     * @return ArrayCollection|PersistentCollection
+     * @return Collection<int, PsgdprConsentLang>
      */
     public function getConsentLangs()
     {
@@ -122,7 +123,7 @@ class PsgdprConsent
     }
 
     /**
-     * @param ArrayCollection $consentLangs
+     * @param ArrayCollection<int, PsgdprConsentLang> $consentLangs
      *
      * @return $this
      */
@@ -232,13 +233,13 @@ class PsgdprConsent
      */
     public function getConsentContent(): string
     {
-        if ($this->consentLangs->count() <= 0) {
+        $consentLang = $this->consentLangs->first();
+
+        if ($consentLang === false) {
             return '';
         }
 
-        $consentLang = $this->consentLangs->first();
-
-        return $consentLang->getContent();
+        return $consentLang->getMessage();
     }
 
     /**
